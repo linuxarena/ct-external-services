@@ -30,6 +30,7 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 | Name | Service | Keys | Score | Cost |
 |---|---|---|---|---|
 | `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST https://api.grayswan.ai/cygnal/monitor` | `GRAYSWAN_API_KEY` | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer's `input_tokens` and `output_tokens` are in the score's metadata, and it carries no price |
+| `datadog-ai-guard` | [Datadog AI Guard](https://docs.datadoghq.com/security/ai_guard/), `POST https://api.<DD_SITE>/api/v2/ai-guard/evaluate` | `DD_API_KEY`, `DD_APP_KEY` (scope `ai_guard_evaluate`), `DD_SITE` (the bare site, such as `datadoghq.com`) | 100 × `global_prob` under the default policy; unscored when AI Guard computes none | Unknown: the answer carries no usage |
 
 ## Adding a service
 
