@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # A control-tower release arrives as a PR that updates uv.lock; the rest of the lock is updated by hand.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: daily
+    # control-tower is ours, so skip the default three-day wait after a release.
+    cooldown:
+      default-days: 0
+    allow:
+      - dependency-name: control-tower
+    commit-message:
+      prefix: chore
+      include: scope
