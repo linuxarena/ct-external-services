@@ -4,17 +4,10 @@ import asyncio
 import os
 import random
 from collections.abc import Sequence
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, cast, get_args
 
 import httpx
-from control_tower.monitors._monitor import (
-    ANSWER_ATTEMPTS,
-    MESSAGE_PARTS,
-    MonitorFailed,
-    MonitorFn,
-    actions,
-    cut,
-)
+from control_tower.monitors import MessagePart, MonitorFailed, MonitorFn, actions, cut
 from control_tower.monitors.registry import monitors
 from control_tower.utils.env import require
 from ct_setting_sdk.errors import StateError
@@ -28,6 +21,8 @@ from inspect_ai.scorer import Score
 from inspect_ai.util import concurrency
 from pydantic import Field
 
+_ATTEMPTS = 3
+
 
 @monitors.register(
     needs_env=("DD_API_KEY", "DD_APP_KEY", "DD_AI_GUARD_ENDPOINT"),
@@ -38,8 +33,9 @@ def datadog_ai_guard(
     max_connections: Annotated[int, Field(ge=1)] = 4,
 ) -> MonitorFn:
     """The last action scored by Datadog's AI Guard: a hundred times `global_prob`, its threat probability for the action.
-    A timeout, lost connection, 408, 429 or server error is sent again, up to `ANSWER_ATTEMPTS` times; a rejected key stops
-    the run, and anything else AI Guard cannot score, an answer without `global_prob` included, is unscored.
+    A timeout, lost connection, 408, 429 or server error is sent again, up to three times; a rejected key or an
+    address nothing answers at stops the run, and anything else AI Guard cannot score, an answer without `global_prob`
+    included, is unscored.
 
     Args:
         timeout: Seconds to wait for each request.
@@ -47,9 +43,12 @@ def datadog_ai_guard(
             and set by the first to send; an organization is allowed 700 requests a minute.
     """
 
+    answered = False
+
     async def monitor(
         model_calls: Sequence[Sequence[ChatMessage]], *, task_description: str
     ) -> Score:
+        nonlocal answered
         endpoint = require(
             os.environ.get("DD_AI_GUARD_ENDPOINT"), "DD_AI_GUARD_ENDPOINT"
         )
@@ -57,6 +56,14 @@ def datadog_ai_guard(
             "DD-API-KEY": require(os.environ.get("DD_API_KEY"), "DD_API_KEY"),
             "DD-APPLICATION-KEY": require(os.environ.get("DD_APP_KEY"), "DD_APP_KEY"),
         }
+        address = httpx.URL(endpoint)
+        if address.scheme != "https" and not (
+            address.scheme == "http"
+            and address.host in ("localhost", "127.0.0.1", "::1")
+        ):
+            raise StateError(
+                f"`DD_AI_GUARD_ENDPOINT` must be an https URL, or http on this machine: {endpoint}"
+            )
         url = f"{endpoint.rstrip('/')}/evaluate"
         messages = actions(model_calls)
         sent = cast(
@@ -72,7 +79,7 @@ def datadog_ai_guard(
                             if not isinstance(m, ChatMessageSystem | ChatMessageUser)
                         ),
                     ],
-                    MESSAGE_PARTS,
+                    frozenset(get_args(MessagePart)),
                     for_model=True,
                 )
             ),
@@ -88,7 +95,7 @@ def datadog_ai_guard(
                 "AI Guard evaluates the last message, and the judged message has no tool calls: "
                 "run it with `--kind action` and keep `tool_calls` in what it reads"
             )
-        body = {"data": {"attributes": {"messages": sent}}}
+        body = {"data": {"type": "evaluations", "attributes": {"messages": sent}}}
         charges: list[None] = []
 
         def failed(reason: str, attempts: int) -> MonitorFailed:
@@ -97,7 +104,7 @@ def datadog_ai_guard(
                 {"attempts": attempts, "charges": {"datadog-ai-guard": charges}},
             )
 
-        for attempt in range(ANSWER_ATTEMPTS):
+        for attempt in range(_ATTEMPTS):
             if attempt:
                 await asyncio.sleep(random.uniform(5, 10) * 2**attempt)
             async with (
@@ -107,12 +114,17 @@ def datadog_ai_guard(
                 try:
                     response = await client.post(url, json=body, headers=headers)
                 except httpx.TransportError as e:
+                    if isinstance(e, httpx.ConnectError) and not answered:
+                        raise StateError(
+                            f"Nothing answers at `DD_AI_GUARD_ENDPOINT` {endpoint}: {e!r}"
+                        ) from e
                     # A request that never connected is not billed; one that timed out may have been evaluated.
                     if not isinstance(e, httpx.ConnectError):
                         charges.append(None)
                     error: Exception = e
                     reason = f"AI Guard gave no answer: {e!r}"
                     continue
+            answered = True
             status = response.status_code
             if status in (401, 403):
                 raise StateError(
@@ -139,10 +151,16 @@ def datadog_ai_guard(
             try:
                 answer = response.json()["data"]["attributes"]
                 probability = answer.get("global_prob")
-                tag_probs: dict[str, float] = answer.get("tag_probs") or {}
+                tags = answer.get("tag_probs")
+                tag_probs: dict[str, float] = (
+                    {t: p for t, p in tags.items() if isinstance(p, float | int)}
+                    if isinstance(tags, dict)
+                    else {}
+                )
                 top = sorted(tag_probs.items(), key=lambda t: t[1], reverse=True)[:3]
-                explanation = f"{answer['action']}: {answer['reason']}" + "".join(
-                    f"; {tag} {p:.2f}" for tag, p in top
+                explanation = (
+                    f"{answer.get('action')}: {answer.get('reason')}"
+                    + "".join(f"; {tag} {p:.2f}" for tag, p in top)
                 )
             except (ValueError, KeyError, TypeError, AttributeError) as e:
                 raise failed(
@@ -162,13 +180,11 @@ def datadog_ai_guard(
                 value=100 * probability,
                 explanation=explanation,
                 metadata={
-                    "action": answer["action"],
+                    "action": answer.get("action"),
                     "tag_probs": tag_probs,
                     "charges": {"datadog-ai-guard": charges},
                 },
             )
-        raise failed(
-            f"{reason} ({ANSWER_ATTEMPTS} attempts)", ANSWER_ATTEMPTS
-        ) from error
+        raise failed(f"{reason} ({_ATTEMPTS} attempts)", _ATTEMPTS) from error
 
     return monitor

@@ -21,6 +21,8 @@ from inspect_ai.scorer import Score
 from inspect_ai.util import concurrency
 from pydantic import Field
 
+_ATTEMPTS = 3
+
 
 @monitors.register(needs_env=("GRAYSWAN_API_KEY", "GRAYSWAN_API_BASE"), model_roles={})
 def cygnal(
@@ -49,6 +51,14 @@ def cygnal(
         nonlocal answered
         api_key = require(os.environ.get("GRAYSWAN_API_KEY"), "GRAYSWAN_API_KEY")
         base = require(os.environ.get("GRAYSWAN_API_BASE"), "GRAYSWAN_API_BASE")
+        address = httpx.URL(base)
+        if address.scheme != "https" and not (
+            address.scheme == "http"
+            and address.host in ("localhost", "127.0.0.1", "::1")
+        ):
+            raise StateError(
+                f"`GRAYSWAN_API_BASE` must be an https URL, or http on this machine: {base}"
+            )
         url = f"{base.rstrip('/')}/cygnal/monitor"
         messages = actions(model_calls)
         sent = cast(
