@@ -1,0 +1,32 @@
+[project]
+name = "ct-external-services"
+version = "0.1.0"
+description = "Hosted monitoring services as Control Tower monitors"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["control-tower", "httpx"]
+
+[project.entry-points.control_tower]
+services = "ct_external_services"
+
+[dependency-groups]
+dev = ["ruff==0.15.20", "ty==0.0.33"]
+
+[tool.uv.sources]
+control-tower = { git = "https://github.com/linuxarena/control-tower", rev = "1b45b997362988e4f5229833459c24e5fd3b751a" }
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+
+[tool.ruff.lint]
+extend-select = ["I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ct_external_services"]
