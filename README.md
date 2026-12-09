@@ -7,12 +7,12 @@ Hosted monitoring services as [Control Tower](https://github.com/linuxarena/cont
 Install it into Control Tower's environment, from a Control Tower checkout:
 
 ```bash
-uv pip install --no-sources git+https://github.com/linuxarena/ct-external-services
+uv pip install --no-deps git+https://github.com/linuxarena/ct-external-services
 ```
 
-`--no-sources` keeps your Control Tower checkout installed; without it, uv follows this repository's pin and replaces the checkout with Control Tower at that commit. `uv sync` in Control Tower removes packages its lockfile does not list, so install again after every sync.
+`--no-deps` keeps your Control Tower checkout installed; without it, uv replaces a checkout outside this repository's range with Control Tower from PyPI. `uv sync` in Control Tower removes packages its lockfile does not list, so install again after every sync.
 
-This repository pins Control Tower to one commit in `pyproject.toml`. A service is checked against that commit, and may need changes to run against the Control Tower you have installed.
+This repository depends on any Control Tower 6 release from 6.6.1 (`pyproject.toml`). CI checks each service against the one release `uv.lock` pins, and Dependabot proposes each new one. A service may need changes to run against a different Control Tower.
 
 ## Running one
 
