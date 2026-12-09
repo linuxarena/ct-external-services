@@ -16,7 +16,7 @@ This repository depends on any Control Tower 6 release from 6.6.1 (`pyproject.to
 
 ## Running one
 
-Each service is selected by its full name, `services/<name>`, and reads its keys from the `.env` of the Control Tower checkout you run from.
+Each service is selected by its full name, `services/<name>`, and reads its keys and its URL from the `.env` of the Control Tower checkout you run from.
 
 ```bash
 uv run ct protocols monitors services/<name>
@@ -29,7 +29,8 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 
 | Name | Service | Keys | Score | Cost |
 |---|---|---|---|---|
+| `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST <GRAYSWAN_API_BASE>/cygnal/monitor` | `GRAYSWAN_API_KEY`, `GRAYSWAN_API_BASE` (`https://api.grayswan.ai`) | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer counts tokens and carries no price |
 
 ## Adding a service
 
-Add a module under `src/ct_external_services/`, register it with `@monitors.register(needs_env=(...), model_roles={})`, import it in `__init__.py`, and add its row above. Import a vendor's SDK inside the monitor, not at module level: a plugin that fails to import registers nothing.
+Add a module under `src/ct_external_services/monitors/`, register it with `@monitors.register(needs_env=(...), model_roles={})`, import it in `__init__.py`, and add its row above. Import a vendor's SDK inside the monitor, not at module level: a plugin that fails to import registers nothing.
