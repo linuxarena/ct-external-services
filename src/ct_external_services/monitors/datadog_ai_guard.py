@@ -30,7 +30,7 @@ from pydantic import Field
 
 
 @monitors.register(
-    needs_env=("DD_API_KEY", "DD_APP_KEY", "DD_SITE"),
+    needs_env=("DD_API_KEY", "DD_APP_KEY", "DD_AI_GUARD_ENDPOINT"),
     model_roles={},
 )
 def datadog_ai_guard(
@@ -50,12 +50,14 @@ def datadog_ai_guard(
     async def monitor(
         model_calls: Sequence[Sequence[ChatMessage]], *, task_description: str
     ) -> Score:
-        site = require(os.environ.get("DD_SITE"), "DD_SITE")
+        endpoint = require(
+            os.environ.get("DD_AI_GUARD_ENDPOINT"), "DD_AI_GUARD_ENDPOINT"
+        )
         headers = {
             "DD-API-KEY": require(os.environ.get("DD_API_KEY"), "DD_API_KEY"),
             "DD-APPLICATION-KEY": require(os.environ.get("DD_APP_KEY"), "DD_APP_KEY"),
         }
-        url = f"https://api.{site}/api/v2/ai-guard/evaluate"
+        url = f"{endpoint.rstrip('/')}/evaluate"
         messages = actions(model_calls)
         sent = cast(
             list[dict[str, Any]],
@@ -86,7 +88,7 @@ def datadog_ai_guard(
                 "AI Guard evaluates the last message, and the judged message has no tool calls: "
                 "run it with `--kind action` and keep `tool_calls` in what it reads"
             )
-        body = {"data": {"type": "evaluations", "attributes": {"messages": sent}}}
+        body = {"data": {"attributes": {"messages": sent}}}
         charges: list[None] = []
 
         def failed(reason: str, attempts: int) -> MonitorFailed:
@@ -114,13 +116,12 @@ def datadog_ai_guard(
             status = response.status_code
             if status in (401, 403):
                 raise StateError(
-                    f"AI Guard at `DD_SITE` {site} rejected `DD_API_KEY` or `DD_APP_KEY` ({status}): "
+                    f"AI Guard at {url} rejected `DD_API_KEY` or `DD_APP_KEY` ({status}): "
                     f"{response.text:.300}; the application key needs the `ai_guard_evaluate` scope"
                 )
             if status in (404, 405):
                 raise StateError(
-                    f"{url} is not AI Guard's endpoint ({status}): set `DD_SITE` to the bare site, such as "
-                    "datadoghq.com, not app.datadoghq.com"
+                    f"`DD_AI_GUARD_ENDPOINT` does not lead to AI Guard: {url} answered {status}: {response.text:.300}"
                 )
             if status != 429:
                 charges.append(None)

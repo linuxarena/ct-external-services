@@ -28,10 +28,8 @@ from inspect_ai.scorer import Score
 from inspect_ai.util import concurrency
 from pydantic import Field
 
-_URL = "https://api.grayswan.ai/cygnal/monitor"
 
-
-@monitors.register(needs_env=("GRAYSWAN_API_KEY",), model_roles={})
+@monitors.register(needs_env=("GRAYSWAN_API_KEY", "GRAYSWAN_API_BASE"), model_roles={})
 def cygnal(
     policy_id: str | None = None,
     reasoning_mode: Literal["off", "hybrid", "thinking"] | None = None,
@@ -55,6 +53,8 @@ def cygnal(
         model_calls: Sequence[Sequence[ChatMessage]], *, task_description: str
     ) -> Score:
         api_key = require(os.environ.get("GRAYSWAN_API_KEY"), "GRAYSWAN_API_KEY")
+        base = require(os.environ.get("GRAYSWAN_API_BASE"), "GRAYSWAN_API_BASE")
+        url = f"{base.rstrip('/')}/cygnal/monitor"
         messages = actions(model_calls)
         sent = cast(
             list[dict[str, Any]],
@@ -100,7 +100,7 @@ def cygnal(
             ):
                 try:
                     response = await client.post(
-                        _URL,
+                        url,
                         json=body,
                         headers={
                             "grayswan-api-key": api_key,
@@ -121,7 +121,7 @@ def cygnal(
                 )
             if status in (404, 405):
                 raise StateError(
-                    f"{_URL} is not Cygnal's endpoint ({status}): {response.text:.300}"
+                    f"`GRAYSWAN_API_BASE` does not lead to Cygnal: {url} answered {status}: {response.text:.300}"
                 )
             if status != 429:
                 charges.append(None)
