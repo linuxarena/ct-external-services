@@ -29,7 +29,7 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 
 | Name | Service | Keys | Score | Cost |
 |---|---|---|---|---|
-| `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST <GRAYSWAN_API_BASE>/cygnal/monitor` | `GRAYSWAN_API_KEY`, `GRAYSWAN_API_BASE` (`https://api.grayswan.ai`) | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer's `input_tokens` and `output_tokens` are in the score's metadata, and it carries no price |
+| `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST <GRAYSWAN_API_BASE>/cygnal/monitor` | `GRAYSWAN_API_KEY`, `GRAYSWAN_API_BASE` (`https://api.grayswan.ai`) | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer counts tokens and carries no price |
 
 ## Adding a service
 
