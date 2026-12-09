@@ -29,7 +29,8 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 
 | Name | Service | Keys | Score | Cost |
 |---|---|---|---|---|
+| `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST https://api.grayswan.ai/cygnal/monitor` | `GRAYSWAN_API_KEY` | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer's `input_tokens` and `output_tokens` are in the score's metadata, and it carries no price |
 
 ## Adding a service
 
-Add a module under `src/ct_external_services/`, register it with `@monitors.register(needs_env=(...), model_roles={})`, import it in `__init__.py`, and add its row above. Import a vendor's SDK inside the monitor, not at module level: a plugin that fails to import registers nothing.
+Add a module under `src/ct_external_services/monitors/`, register it with `@monitors.register(needs_env=(...), model_roles={})`, import it in `__init__.py`, and add its row above. Import a vendor's SDK inside the monitor, not at module level: a plugin that fails to import registers nothing.
