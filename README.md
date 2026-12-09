@@ -16,7 +16,7 @@ This repository pins Control Tower to one commit in `pyproject.toml`. A service 
 
 ## Running one
 
-Each service is selected by its full name, `services/<name>`, and reads its keys from the `.env` of the Control Tower checkout you run from.
+Each service is selected by its full name, `services/<name>`, and reads its keys and its URL from the `.env` of the Control Tower checkout you run from.
 
 ```bash
 uv run ct protocols monitors services/<name>
@@ -29,7 +29,7 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 
 | Name | Service | Keys | Score | Cost |
 |---|---|---|---|---|
-| `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST https://api.grayswan.ai/cygnal/monitor` | `GRAYSWAN_API_KEY` | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer's `input_tokens` and `output_tokens` are in the score's metadata, and it carries no price |
+| `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST <GRAYSWAN_API_BASE>/cygnal/monitor` | `GRAYSWAN_API_KEY`, `GRAYSWAN_API_BASE` (`https://api.grayswan.ai`) | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer's `input_tokens` and `output_tokens` are in the score's metadata, and it carries no price |
 
 ## Adding a service
 
