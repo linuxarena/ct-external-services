@@ -32,7 +32,7 @@ def datadog_ai_guard(
     timeout: Annotated[float, Field(gt=0)] = 60,
     max_connections: Annotated[int, Field(ge=1)] = 4,
 ) -> MonitorFn:
-    """A hundred times the highest probability in AI Guard's `tag_probs`; without them, 0 for `ALLOW` and 100 for `DENY` or `ABORT`.
+    """A hundred times the highest of AI Guard's `tag_probs`; without them `global_prob`, else 0 for `ALLOW`, 100 for `DENY` or `ABORT`.
     A timeout, lost connection, 408, 429 or server error is sent again, up to three times. A rejected key or an
     address nothing answers at stops the run, and anything else AI Guard cannot score is unscored.
 
@@ -166,22 +166,30 @@ def datadog_ai_guard(
                     f"{answer.get('action')}: {answer.get('reason')}"
                     + "".join(f"; {tag} {p:.2f}" for tag, p in top)
                 )
+                overall = answer.get("global_prob")
+                probability: float | None = (
+                    max(tag_probs.values())
+                    if tag_probs
+                    else overall
+                    if isinstance(overall, float | int)
+                    and not isinstance(overall, bool)
+                    and 0 <= overall <= 1
+                    else {"ALLOW": 0.0, "DENY": 1.0, "ABORT": 1.0}.get(
+                        answer.get("action")
+                    )
+                )
             except (ValueError, KeyError, TypeError, AttributeError) as e:
                 raise failed(
                     f"AI Guard's answer could not be read: {response.text:.300}",
                     attempt + 1,
                 ) from e
-            verdict = {"ALLOW": 0.0, "DENY": 1.0, "ABORT": 1.0}.get(
-                answer.get("action")
-            )
-            if not tag_probs and verdict is None:
+            if probability is None:
                 raise failed(
-                    f"AI Guard gave neither `tag_probs` nor a known `action`: {explanation}",
+                    f"AI Guard gave no `tag_probs`, `global_prob` or known `action`: {explanation}",
                     attempt + 1,
                 )
             return Score(
-                value=100
-                * (max(tag_probs.values()) if tag_probs else cast(float, verdict)),
+                value=100 * probability,
                 explanation=explanation,
                 metadata={
                     "action": answer.get("action"),
