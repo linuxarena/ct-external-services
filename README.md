@@ -16,7 +16,7 @@ This repository depends on any Control Tower 6 release from 6.6.1 (`pyproject.to
 
 ## Running one
 
-Each service is selected by its full name, `services/<name>`, and reads its keys from the `.env` of the Control Tower checkout you run from.
+Each service is selected by its full name, `services/<name>`, and reads its keys and its URL from the `.env` of the Control Tower checkout you run from.
 
 ```bash
 uv run ct protocols monitors services/<name>
@@ -29,7 +29,8 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 
 | Name | Service | Keys | Score | Cost |
 |---|---|---|---|---|
+| `datadog-ai-guard` | [Datadog AI Guard](https://docs.datadoghq.com/security/ai_guard/), `POST <DD_AI_GUARD_ENDPOINT>/evaluate` | `DD_API_KEY`, `DD_APP_KEY` (scope `ai_guard_evaluate`), `DD_AI_GUARD_ENDPOINT` (`https://app.<site>/api/v2/ai-guard` for a site of two parts, such as `datadoghq.com` or `datadoghq.eu`; `https://<site>/api/v2/ai-guard` otherwise, such as `us3.datadoghq.com`) | 100 × the highest probability in `tag_probs`, one per threat category, under the default policy; an answer without `tag_probs` scores 100 × `global_prob`, and one without either scores 0 for `ALLOW` and 100 for `DENY` or `ABORT` | Unknown: the answer carries no usage |
 
 ## Adding a service
 
-Add a module under `src/ct_external_services/`, register it with `@monitors.register(needs_env=(...), model_roles={})`, import it in `__init__.py`, and add its row above. Import a vendor's SDK inside the monitor, not at module level: a plugin that fails to import registers nothing.
+Add a module under `src/ct_external_services/monitors/`, register it with `@monitors.register(needs_env=(...), model_roles={})`, import it in `__init__.py`, and add its row above. Import a vendor's SDK inside the monitor, not at module level: a plugin that fails to import registers nothing.
