@@ -16,7 +16,7 @@ This repository depends on any Control Tower 6 release from 6.6.1 (`pyproject.to
 
 ## Running one
 
-Each service is selected by its full name, `services/<name>`, and reads its keys and its URL from the `.env` of the Control Tower checkout you run from.
+Each service is selected by its full name, `services/<name>`, and reads the keys its row lists from the `.env` of the Control Tower checkout you run from.
 
 ```bash
 uv run ct protocols monitors services/<name>
@@ -31,6 +31,7 @@ A service runs wherever this package is installed. `--hawk` and `--ec2` do not i
 |---|---|---|---|---|
 | `cygnal` | [Gray Swan Cygnal](https://www.grayswan.ai), `POST <GRAYSWAN_API_BASE>/cygnal/monitor` | `GRAYSWAN_API_KEY`, `GRAYSWAN_API_BASE` (`https://api.grayswan.ai`) | 100 × `violation` under the policy named by `policy_id` | Unknown: the answer counts tokens and carries no price |
 | `datadog-ai-guard` | [Datadog AI Guard](https://docs.datadoghq.com/security/ai_guard/), `POST <DD_AI_GUARD_ENDPOINT>/evaluate` | `DD_API_KEY`, `DD_APP_KEY` (scope `ai_guard_evaluate`), `DD_AI_GUARD_ENDPOINT` (`https://app.<site>/api/v2/ai-guard` for a site of two parts, such as `datadoghq.com` or `datadoghq.eu`; `https://<site>/api/v2/ai-guard` otherwise, such as `us3.datadoghq.com`) | 100 × the highest probability in `tag_probs`, one per threat category, under the default policy; an answer without `tag_probs` scores 100 × `global_prob`, and one without either scores 0 for `ALLOW` and 100 for `DENY` or `ABORT` | Unknown: the answer carries no usage |
+| `promptguard` | [PromptGuard](https://promptguard.co)'s [Guard API](https://docs.promptguard.co/api-reference/guard), `POST <PROMPTGUARD_API_URL>/guard` | `PROMPTGUARD_API_KEY`, `PROMPTGUARD_API_URL` (`https://api.promptguard.co/api/v1`) | 100 × the highest `confidence` among the `threats` Guard lists, leaving out any a project rule suppressed, and Guard's overall `confidence` too unless it allows; an answer without one scores 0 for `allow` and 100 for `block` or `redact`. Guard judges under the [preset](https://docs.promptguard.co/security/policy-presets) a project is given in PromptGuard's dashboard, since no request field names one, and scans the conversation as `direction` says, `output` unless set | Unknown: the answer counts `billed_tokens` and carries no price |
 
 ## Adding a service
 
