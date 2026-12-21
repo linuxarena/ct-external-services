@@ -22,7 +22,6 @@ from inspect_ai.util import concurrency
 from pydantic import Field
 
 _ATTEMPTS = 3
-_URL = "https://api.promptguard.co/api/v1/guard"
 _PLAN_LIMITS = (
     "monthly_quota_exceeded",
     "spending_limit_exceeded",
@@ -30,7 +29,9 @@ _PLAN_LIMITS = (
 )
 
 
-@monitors.register(needs_env=("PROMPTGUARD_API_KEY",), model_roles={})
+@monitors.register(
+    needs_env=("PROMPTGUARD_API_KEY", "PROMPTGUARD_API_URL"), model_roles={}
+)
 def promptguard(
     direction: Literal["input", "output"] = "output",
     timeout: Annotated[float, Field(gt=0)] = 60,
@@ -59,6 +60,16 @@ def promptguard(
                 os.environ.get("PROMPTGUARD_API_KEY"), "PROMPTGUARD_API_KEY"
             )
         }
+        base = require(os.environ.get("PROMPTGUARD_API_URL"), "PROMPTGUARD_API_URL")
+        address = httpx.URL(base)
+        if address.scheme != "https" and not (
+            address.scheme == "http"
+            and address.host in ("localhost", "127.0.0.1", "::1")
+        ):
+            raise StateError(
+                f"`PROMPTGUARD_API_URL` must be an https URL, or http on this machine: {base}"
+            )
+        url = f"{base.rstrip('/')}/guard"
         messages = actions(model_calls)
         sent = cast(
             list[dict[str, Any]],
@@ -100,10 +111,12 @@ def promptguard(
                 httpx.AsyncClient(timeout=timeout) as client,
             ):
                 try:
-                    response = await client.post(_URL, json=body, headers=headers)
+                    response = await client.post(url, json=body, headers=headers)
                 except httpx.TransportError as e:
                     if isinstance(e, httpx.ConnectError) and not answered:
-                        raise StateError(f"Nothing answers at {_URL}: {e!r}") from e
+                        raise StateError(
+                            f"Nothing answers at `PROMPTGUARD_API_URL` {base}: {e!r}"
+                        ) from e
                     # A request that never connected is not billed; one that timed out may have been scanned.
                     if not isinstance(e, httpx.ConnectError):
                         charges.append(None)
@@ -115,6 +128,10 @@ def promptguard(
             if status in (401, 403):
                 raise StateError(
                     f"PromptGuard rejected `PROMPTGUARD_API_KEY` ({status}): {response.text:.300}"
+                )
+            if status in (404, 405):
+                raise StateError(
+                    f"`PROMPTGUARD_API_URL` does not lead to Guard: {url} answered {status}: {response.text:.300}"
                 )
             # PromptGuard documents its 429 as a plan limit, which no later action gets past.
             if status == 429 and any(code in response.text for code in _PLAN_LIMITS):
