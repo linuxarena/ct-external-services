@@ -554,7 +554,7 @@ wheels = [
 
 [[package]]
 name = "control-tower"
-version = "6.7.0"
+version = "6.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
@@ -585,9 +585,9 @@ dependencies = [
     { name = "unidiff" },
     { name = "zstandard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/64/46/a954bb243d6688216b12c993ec6dde29c3006e38d35f5bce0ba42d5ef99f/control_tower-6.7.0.tar.gz", hash = "sha256:31cd46594ec40bb7a4576cd30c462de1d1c0012ce1704d4fca5d936cc697593e", size = 897558, upload-time = "2026-12-17T00:56:00.588Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/c1/c63ed0e14e832c343d68d8f45613a9ca8b4e2146e67273f2e6ff211308f7/control_tower-6.8.0.tar.gz", hash = "sha256:8ba385950030413dd54f7e0df63ab834b69fca75eafeec400cab55b9bb20159f", size = 904128, upload-time = "2026-12-31T17:07:44.9Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1c/ed/fd82fc5673088b53966581bf245e2aceea7598a18f890e494cd27709fb0d/control_tower-6.7.0-py3-none-any.whl", hash = "sha256:2b9eb14850625f992b8931a6cb01ad4589d56110d1f377069ccfeddc5869f2f8", size = 1125792, upload-time = "2026-12-17T00:55:59.459Z" },
+    { url = "https://files.pythonhosted.org/packages/64/20/11710820dbede5b3453805124b85e066e9da74365033e5ea777f7cd3b00d/control_tower-6.8.0-py3-none-any.whl", hash = "sha256:874193f4eb238ab5cb27ec943064e339b84b1cec464323bab3b968cafaa94fd3", size = 1132691, upload-time = "2026-12-31T17:07:43.888Z" },
 ]
 
 [[package]]
@@ -1063,7 +1063,7 @@ wheels = [
 
 [[package]]
 name = "inspect-ai"
-version = "0.3.297"
+version = "0.3.298"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agent-client-protocol" },
@@ -1107,14 +1107,14 @@ dependencies = [
     { name = "zipp" },
     { name = "zstandard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/28/5d/73e4c23b1efce67d13610d0e67c719b66bcc6fc75313ade6ea87a44015f7/inspect_ai-0.3.297.tar.gz", hash = "sha256:a5a27dfc67c63462f0cce7bdff00dc61a9c31e8f8380c3eb868c79eb941c05a3", size = 8234876, upload-time = "2026-12-09T21:02:26.922Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/31/3a/0790c1e70f6554a0e7c176f221d995ba112361064971d98373380b83b59e/inspect_ai-0.3.298.tar.gz", hash = "sha256:6d9abb714855689d49b4e2a801bc75f545e44029dfbd147ce4e01613d152a36e", size = 8257361, upload-time = "2026-12-16T15:46:22.636Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/db/b2/3a9c47275350cf78cfc0d32e5a4e07ac5e4003c0c4833834eef5acf9f1ca/inspect_ai-0.3.297-py3-none-any.whl", hash = "sha256:5e6b961defa1fd7e757586eea37e913017a511cbf25abf3642e185a729ee7896", size = 36174702, upload-time = "2026-12-09T21:02:23.347Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/d0/b7926dd5c1dcdfa5b0146a8a3615e0737c83df7e3a0c22de5148c357f070/inspect_ai-0.3.298-py3-none-any.whl", hash = "sha256:74532e9d991c64c68b1895a7d41a217998a6bced4506776afcaff4edacb5bf2e", size = 36223586, upload-time = "2026-12-16T15:46:19.358Z" },
 ]
 
 [[package]]
 name = "inspect-scout"
-version = "0.7.0"
+version = "0.7.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1148,14 +1148,14 @@ dependencies = [
     { name = "wrapt" },
     { name = "zstandard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2c/ac/abecc8ba9394135e46b6fb98efa937f35b968529176ce23f0fd966fc2b68/inspect_scout-0.7.0.tar.gz", hash = "sha256:6cec5f0a65bbe7fcb6775b068afe1c952bfaa545705459e6296335705c4c2eb4", size = 2625103, upload-time = "2026-12-01T18:51:44.991Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e2/58/5ec86bfc31bd6dae78fc6a1e87246c9a85985cfc768d5bab150b8a813bb8/inspect_scout-0.7.2.tar.gz", hash = "sha256:56adeb7736e117f0d46512796783899ba516833d69728dd991ed04acfd3b34a0", size = 2666558, upload-time = "2026-12-16T13:31:37.788Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/ca/25a3a722217fa19307e1915433abe48c86d5c0b3c619637bbafdf7460ef2/inspect_scout-0.7.0-py3-none-any.whl", hash = "sha256:20c9f7e0f02fa30d368deafa9f2c73635863c72d7768d506f956f19949f043ef", size = 2716384, upload-time = "2026-12-01T18:51:42.875Z" },
+    { url = "https://files.pythonhosted.org/packages/87/a2/d2e55918c0212d83f4944028e021762521abf0e7f391d7d7208b63520601/inspect_scout-0.7.2-py3-none-any.whl", hash = "sha256:efcd913979ccdd40505cc3c40539a1528cb029be4aa03c686c8f43a19ea9a956", size = 2764780, upload-time = "2026-12-16T13:31:35.773Z" },
 ]
 
 [[package]]
 name = "inspect-swe"
-version = "0.3.4"
+version = "0.3.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agent-client-protocol" },
@@ -1169,9 +1169,9 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d7/bf/b01fcf1c2bcc7d6f3faab30f9aa7ff7d323165e3e892663f311d94729b7f/inspect_swe-0.3.4.tar.gz", hash = "sha256:edb416a9d49dd48bcd31498a103cb0623a1357c846943f5dc5a0e34bd3816aaf", size = 212695, upload-time = "2026-12-01T15:45:02.42Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/97/fe61ae79497826b0e41599414ad5aa8afe448137857644913384f54e807c/inspect_swe-0.3.7.tar.gz", hash = "sha256:445f750ec103c86225e0aa5b939e7ad858835066198e9419f2751dfca1152045", size = 285495, upload-time = "2026-12-29T21:29:17.58Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8c/95/568c8d711cb77d2f073d4db3f43a21d6e71000bed2c2b019f5c89496ab6b/inspect_swe-0.3.4-py3-none-any.whl", hash = "sha256:9f01b945c88c619b50ba7b9ab8d6dcbad0cbe5aa86ecf7e8c9c56ac59be90c90", size = 254980, upload-time = "2026-12-01T15:45:00.9Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/5d/63cfc9cda4ee62933d98fe8edc702deaf682dc1da3b489ccda9e7e0646b8/inspect_swe-0.3.7-py3-none-any.whl", hash = "sha256:6400bceaa5050a95f64978f96c328e0050c0ccb65ce1ca4a897cbcc48a2a5085", size = 341245, upload-time = "2026-12-29T21:29:15.964Z" },
 ]
 
 [[package]]
